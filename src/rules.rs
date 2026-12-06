@@ -72,6 +72,7 @@ pub fn global_caches(home: &Path) -> Vec<GlobalCache> {
             ("go-build", "Go build cache", h("Library/Caches/go-build")),
             ("swiftpm", "SwiftPM cache", h("Library/Caches/org.swift.swiftpm")),
             ("pnpm", "pnpm store", h("Library/pnpm/store")),
+            ("uv", "uv cache", h(".cache/uv")),
         ]);
     } else if cfg!(windows) {
         if let Some(l) = std::env::var_os("LOCALAPPDATA").map(PathBuf::from) {
@@ -81,6 +82,7 @@ pub fn global_caches(home: &Path) -> Vec<GlobalCache> {
                 ("pip", "pip cache", l.join("pip/Cache")),
                 ("go-build", "Go build cache", l.join("go-build")),
                 ("pnpm", "pnpm store", l.join("pnpm/store")),
+                ("uv", "uv cache", l.join("uv/cache")),
             ]);
         }
     } else {
@@ -90,6 +92,7 @@ pub fn global_caches(home: &Path) -> Vec<GlobalCache> {
             ("pip", "pip cache", c.join("pip")),
             ("go-build", "Go build cache", c.join("go-build")),
             ("pnpm", "pnpm store", h(".local/share/pnpm/store")),
+            ("uv", "uv cache", c.join("uv")),
         ]);
     }
     v.into_iter().map(|(id, label, path)| GlobalCache { id, label, path }).collect()

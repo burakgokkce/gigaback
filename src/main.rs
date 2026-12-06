@@ -307,6 +307,27 @@ mod tests {
         assert_eq!(human(1_500_000), "1.5 MB");
         assert_eq!(human(12_300_000_000), "12.3 GB");
     }
+
+    #[test]
+    fn global_cache_includes_uv() {
+        let d = tempfile::tempdir().unwrap();
+        let home = d.path();
+        let caches = rules::global_caches(home);
+        let uv = caches.iter().find(|c| c.id == "uv").expect("uv cache rule");
+        #[cfg(target_os = "macos")]
+        assert_eq!(uv.path, home.join(".cache/uv"));
+        #[cfg(windows)]
+        if let Some(l) = std::env::var_os("LOCALAPPDATA").map(std::path::PathBuf::from) {
+            assert_eq!(uv.path, l.join("uv/cache"));
+        }
+        #[cfg(all(unix, not(target_os = "macos")))]
+        {
+            let base = std::env::var_os("XDG_CACHE_HOME")
+                .map(std::path::PathBuf::from)
+                .unwrap_or_else(|| home.join(".cache"));
+            assert_eq!(uv.path, base.join("uv"));
+        }
+    }
 }
 
 #[cfg(test)]
