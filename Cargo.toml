@@ -1,0 +1,22 @@
+[package]
+name = "gigaback"
+version = "0.1.0"
+edition = "2024"
+description = "Get your gigabytes back: find and safely clean node_modules, target/, Pods, .venv, Xcode DerivedData, Gradle, npm, pip and Homebrew caches in one command."
+license = "MIT"
+repository = "https://github.com/burakgokkce/gigaback"
+readme = "README.md"
+keywords = ["disk", "cleanup", "node_modules", "xcode", "cli"]
+categories = ["command-line-utilities", "development-tools", "filesystem"]
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+rayon = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
