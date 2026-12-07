@@ -75,12 +75,12 @@ fn walk(dir: &Path, depth: usize, out: &mut Vec<(PathBuf, &'static rules::Projec
             continue; // also skips symlinks
         }
         let name = e.file_name();
-        let name = name.to_string_lossy();
         let path = e.path();
         if let Some(rule) = rules::project_rule(&name, dir) {
             out.push((path, rule));
             continue;
         }
+        let name = name.to_string_lossy();
         // Hidden folders hold installed tools (plugins, SDKs), not projects.
         if name.starts_with('.') || rules::SKIP_DIRS.contains(&name.as_ref()) || name == "node_modules" {
             continue;
@@ -131,7 +131,7 @@ fn idle_days(project: &Path) -> u64 {
     if let Ok(rd) = fs::read_dir(project) {
         for e in rd.flatten() {
             let n = e.file_name();
-            if rules::project_rule(&n.to_string_lossy(), project).is_some() || n == ".git" {
+            if rules::project_rule(&n, project).is_some() || n == ".git" {
                 continue;
             }
             if let Ok(t) = e.metadata().and_then(|m| m.modified()) {

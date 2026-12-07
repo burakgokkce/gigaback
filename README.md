@@ -60,6 +60,7 @@ gigaback rules                    # everything gigaback knows
 | `build`, `.dart_tool` (pubspec.yaml) | pip, Go build cache, Cargo registry cache |
 | `.venv`, `venv`, `.pytest_cache`, `.mypy_cache` (pyproject.toml, requirements.txt…) | |
 | `.angular` (angular.json), `.zig-cache` (build.zig) | |
+| `cmake-build-*` (CMakeLists.txt, with CMakeCache.txt inside the build folder) | |
 
 For tool caches, the contents are removed and the folder stays. Everything comes back with the next install or build.
 

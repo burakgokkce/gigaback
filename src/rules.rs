@@ -1,6 +1,8 @@
 //! What gigaback knows how to clean. Everything here is regenerable:
 //! a reinstall, rebuild or re-download brings it back.
 
+use std::ffi::OsStr;
+use std::fs;
 use std::path::{Path, PathBuf};
 
 /// A build or dependency folder inside a project, recognised by its name
@@ -11,6 +13,8 @@ pub struct ProjectRule {
     pub markers: &'static [&'static str],
     pub label: &'static str,
 }
+
+const CMAKE_BUILD_PATTERN: &str = "cmake-build-*";
 
 pub const PROJECT_RULES: &[ProjectRule] = &[
     ProjectRule { id: "node_modules", dir: "node_modules", markers: &["package.json"], label: "Node dependencies" },
@@ -33,13 +37,38 @@ pub const PROJECT_RULES: &[ProjectRule] = &[
     ProjectRule { id: "mypy-cache", dir: ".mypy_cache", markers: &["pyproject.toml", "requirements.txt", "setup.py", "mypy.ini"], label: "mypy cache" },
     ProjectRule { id: "zig-cache", dir: ".zig-cache", markers: &["build.zig"], label: "Zig cache" },
     ProjectRule { id: "zig-cache", dir: "zig-cache", markers: &["build.zig"], label: "Zig cache" },
+    ProjectRule {
+        id: "cmake-build",
+        dir: CMAKE_BUILD_PATTERN,
+        markers: &["CMakeLists.txt"],
+        label: "CMake / CLion build",
+    },
 ];
 
 /// Folders never descended into while looking for projects.
 pub const SKIP_DIRS: &[&str] = &["Library", "AppData", "Applications"];
 
-pub fn project_rule(dir_name: &str, parent: &Path) -> Option<&'static ProjectRule> {
-    PROJECT_RULES.iter().find(|r| r.dir == dir_name && r.markers.iter().any(|m| parent.join(m).is_file()))
+pub fn project_rule(dir_name: &OsStr, parent: &Path) -> Option<&'static ProjectRule> {
+    let dir_name = dir_name.to_str()?;
+    PROJECT_RULES.iter().find(|r| {
+        if r.dir == CMAKE_BUILD_PATTERN {
+            if !dir_name
+                .strip_prefix("cmake-build-")
+                .is_some_and(|suffix| !suffix.is_empty())
+            {
+                return false;
+            }
+            // A name alone is too broad; require evidence of a configured build.
+            let build = parent.join(dir_name);
+            fs::symlink_metadata(&build).is_ok_and(|m| m.is_dir())
+                && fs::symlink_metadata(build.join("CMakeCache.txt")).is_ok_and(|m| m.is_file())
+                && r.markers
+                    .iter()
+                    .any(|m| fs::symlink_metadata(parent.join(m)).is_ok_and(|m| m.is_file()))
+        } else {
+            r.dir == dir_name && r.markers.iter().any(|m| parent.join(m).is_file())
+        }
+    })
 }
 
 /// A tool cache in a fixed place. Its *contents* are removed; the folder stays.

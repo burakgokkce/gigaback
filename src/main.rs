@@ -237,6 +237,41 @@ mod tests {
     }
 
     #[test]
+    fn cmake_builds_need_both_markers_at_scan_and_cleanup() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let project = root.join("native");
+        let debug = project.join("cmake-build-debug");
+        let release = project.join("cmake-build-release");
+        let cache = debug.join("CMakeCache.txt");
+        put(&project.join("CMakeLists.txt"), 10);
+        put(&cache, 100);
+        put(&debug.join("output"), 100);
+        put(&release.join("CMakeCache.txt"), 100);
+        put(&project.join("cmake-build-notes/keep.txt"), 100);
+        put(&project.join("cmake-build-/CMakeCache.txt"), 100);
+        put(&root.join("other/cmake-build-debug/CMakeCache.txt"), 100);
+        #[cfg(unix)]
+        {
+            let link = project.join("cmake-build-linked");
+            fs::create_dir(&link).unwrap();
+            std::os::unix::fs::symlink(&cache, link.join("CMakeCache.txt")).unwrap();
+            put(&link.join("keep.txt"), 100);
+        }
+
+        let items = scan::find(&opts(root, root));
+        let mut paths: Vec<_> = items.iter().map(|item| item.path.clone()).collect();
+        paths.sort();
+        assert_eq!(paths, [debug.clone(), release]);
+        assert!(items.iter().all(|item| item.rule == "cmake-build"));
+
+        let debug_item = items.iter().find(|item| item.path == debug).unwrap();
+        fs::remove_file(cache).unwrap();
+        assert!(clean::remove(debug_item, root).is_err());
+        assert!(debug.join("output").is_file());
+    }
+
+    #[test]
     fn does_not_descend_into_matches_or_follow_symlinks() {
         let d = tempfile::tempdir().unwrap();
         let r = d.path();

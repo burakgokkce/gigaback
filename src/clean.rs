@@ -14,8 +14,8 @@ pub fn remove(item: &Item, home: &Path) -> Result<(), String> {
     match item.kind {
         Kind::Project => {
             let parent = p.parent().ok_or("no parent")?;
-            let name = p.file_name().ok_or("no name")?.to_string_lossy();
-            if rules::project_rule(&name, parent).is_none() {
+            let name = p.file_name().ok_or("no name")?;
+            if rules::project_rule(name, parent).is_none() {
                 return Err("marker file is gone; skipped".into());
             }
             fs::remove_dir_all(p).map_err(|e| e.to_string())
