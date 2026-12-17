@@ -50,6 +50,7 @@ pub struct GlobalCache {
 }
 
 pub fn global_caches(home: &Path) -> Vec<GlobalCache> {
+    const PLAYWRIGHT: &str = "Playwright browsers (reinstall with npx playwright install)";
     let h = |p: &str| home.join(p);
     let mut v: Vec<(&'static str, &'static str, PathBuf)> = vec![
         ("npm", "npm cache", h(".npm/_cacache")),
@@ -69,6 +70,7 @@ pub fn global_caches(home: &Path) -> Vec<GlobalCache> {
             ("cocoapods", "CocoaPods cache", h("Library/Caches/CocoaPods")),
             ("yarn", "Yarn cache", h("Library/Caches/Yarn")),
             ("pip", "pip cache", h("Library/Caches/pip")),
+            ("playwright", PLAYWRIGHT, h("Library/Caches/ms-playwright")),
             ("go-build", "Go build cache", h("Library/Caches/go-build")),
             ("swiftpm", "SwiftPM cache", h("Library/Caches/org.swift.swiftpm")),
             ("pnpm", "pnpm store", h("Library/pnpm/store")),
@@ -79,6 +81,7 @@ pub fn global_caches(home: &Path) -> Vec<GlobalCache> {
                 ("npm", "npm cache", l.join("npm-cache/_cacache")),
                 ("yarn", "Yarn cache", l.join("Yarn/Cache")),
                 ("pip", "pip cache", l.join("pip/Cache")),
+                ("playwright", PLAYWRIGHT, l.join("ms-playwright")),
                 ("go-build", "Go build cache", l.join("go-build")),
                 ("pnpm", "pnpm store", l.join("pnpm/store")),
             ]);
@@ -88,6 +91,7 @@ pub fn global_caches(home: &Path) -> Vec<GlobalCache> {
         v.extend([
             ("yarn", "Yarn cache", c.join("yarn")),
             ("pip", "pip cache", c.join("pip")),
+            ("playwright", PLAYWRIGHT, c.join("ms-playwright")),
             ("go-build", "Go build cache", c.join("go-build")),
             ("pnpm", "pnpm store", h(".local/share/pnpm/store")),
         ]);
